@@ -73,5 +73,7 @@ We lost the ability to query the properties of a step?
 
 I can see clear benefits to defining enum elements in the database, but there are drawbacks as well.  I'm not totally comfortable with it yet.  For example, even the two sites have to be defined in the DB?  It definitely adds complexity.
 
+Take a look at `F2Filter` as well.  It has a wavelength which is an `Option[Double]`.  What are the units?  We could define this with a more precise type if it were done in code presumably and have a natural place to hang other functions related to the type.  For example, whether a GMOS FPU is used for imaging, spectroscopy, IFU, NS, etc.  I guess in some cases you could define another type and associate a value in the definition of the item.  This is more complex though.
+
 Another issue, though perhaps minor, is defining source code in the target directory.  You can't navigate to the source in Idea.  Maybe that can be fixed by rearranging where the generated code is written and making sure it is generated before launching Idea.  But in general all these kinds of things that go against the flow bring with them annoyances.
 
