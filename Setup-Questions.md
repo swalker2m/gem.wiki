@@ -45,3 +45,28 @@ gem=# \dp
  public | step_science    | table |                   |                   | 
 (19 rows)
 ````
+
+## Warnings
+
+We're skipping smart steps.
+
+````
+[warn] /Users/swalker/dev/gem/modules/db/src/main/scala/gem/dao/StepDao.scala:15: match may not be exhaustive.
+[warn] It would fail on the following input: SmartStep(_, _)
+[warn]       s match {
+[warn]       ^
+[warn] /Users/swalker/dev/gem/modules/db/src/main/scala/gem/dao/StepDao.scala:74: match may not be exhaustive.
+[warn] It would fail on the following input: Smart
+[warn]       stepType match {
+[warn]       ^
+[warn] there was one deprecation warning; re-run with -deprecation for details
+[warn] there were 5 feature warnings; re-run with -feature for details
+````
+
+We definitely have to take into account smart steps, but we should also go ahead and make warnings stop the build since we're starting from scratch.
+
+## Describeable
+
+We lost the ability to query the properties of a step?
+
+
