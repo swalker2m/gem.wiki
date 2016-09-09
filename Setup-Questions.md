@@ -13,7 +13,7 @@ Not sure whether this is important.
 
 Starting up Toad and connecting to schema "POSTGRES@LOCALHOST/GEM", but there appear to be no tables to browse, or else it is unclear how to see the schema. 
 
-The cryptic `psql` commands do seem to work though so I'm lead to believe the schema is actually defined:
+The cryptic `psql` commands do seem to work though so I'm led to believe the schema is actually defined:
 
 ````
 1$ psql -U postgres -d gem
