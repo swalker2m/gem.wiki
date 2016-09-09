@@ -69,4 +69,9 @@ We definitely have to take into account smart steps, but we should also go ahead
 
 We lost the ability to query the properties of a step?
 
+## Enums in DB
+
+I can see clear benefits to defining enum elements in the database, but there are drawbacks as well.  I'm not totally comfortable with it yet.  For example, even the two sites have to be defined in the DB?  It definitely adds complexity.
+
+Another issue, though perhaps minor, is defining source code in the target directory.  You can't navigate to the source in Idea.  Maybe that can be fixed by rearranging where the generated code is written and making sure it is generated before launch Idea.  But in general all these kinds of things that go against the flow need strong justifications.
 
