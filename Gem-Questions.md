@@ -1,4 +1,4 @@
-# Setup Questions
+# Gem Questions
 
 ## Error setting up
 
