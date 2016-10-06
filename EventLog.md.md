@@ -18,9 +18,9 @@ GN-2017A-Q-1-2-003
 
 Presumably countless python-based (i.e., maintenance-challenged) scripts have been written assuming that format.  If we introduce some kind of sequence identification between the observation number and the dataset number, they will all need to be updated.
 
-Now add to this complexity new instruments that will generate multiple (maybe even an *unknown* number of) datasets per sequence step.  My conclusion is that either the familiar dataset label has to change or else we give up on the idea of mapping datasets to individual sequence steps via the dataset label itself.  I'll assume that, unfortunately, the label format is fixed in stone and a query will have to be performed if we want to map that to a particular step in a particular sequence of an observation.
+Now add to this complexity new instruments that will generate multiple (maybe even an *unknown* number of) datasets per sequence step.  My conclusion is that either the familiar dataset label has to change or else we give up on the idea of mapping datasets to individual sequence steps via the dataset label itself.  I'll assume that, unfortunately, the label format is fixed in stone and a query will have to be performed if we want to map that to a particular step in a particular sequence of an observation.  (Or perhaps I'm wrong?  Maybe all he python scripts work with the filename format which doesn't reference the dataset label at all?)
 
-Nevertheless a sequence id is necessary.  It isn't clear if acquisition vs. science are the only kinds of sequences that need to be supported, whether there can be multiple science sequences, etc.  I'll assume for now an open `String` that can contain anything except hyphen characters, `-`, since they are field separators in our labels.
+Regardless, a sequence id concept is necessary.  It isn't clear if acquisition vs. science are the only kinds of sequences that need to be supported, whether there can be multiple science sequences, etc.  I'll assume for now an open `String` that can contain anything except hyphen characters, `-`, since they are field separators in our labels.
 
 ````scala
 package gem
@@ -63,7 +63,7 @@ object Sequence {
 }
 ````
 
-For now I'll posit the future existence of a dataset table with columns sequence_id, step_number, and dataset_label.  For new instruments there may be multiple dataset labels per sequence step.  Presumably the seqexec (?) will populate the dataset table as datasets are created or inform a "wdba" like process of the datasets as they are created in a new event type.
+For now I'll posit the future existence of a dataset table with columns sequence_id, step_number, dataset_label, and filename.  For new instruments there may be multiple dataset labels and filenames per sequence step.  Presumably the seqexec (?) will populate the dataset table as datasets are created or inform a "wdba" like process of the datasets as they are created with a "dataset created" event of some kind.
 
 ## Observation Execution Events
 
@@ -108,7 +108,7 @@ As indicated by vertical whitespace in the code above there are three categories
 
 Stages of observation execution: slew, visit, and sequence.  Visit is a concept that I'm not sure I understand.  Is there a difference between visit start/end and sequence start/end?  A couple of `ENUM` types will be necessary to define the table.  First, the event lifecycle to mark the start and end events:
 
-````
+````sql
 CREATE TYPE evt_lifecycle AS ENUM (
     'Start',
     'End'
@@ -133,7 +133,7 @@ Which are translated into generated Scala enum types in `gen2`:
 
 Second, the stage type itself:
 
-````scala
+````sql
 CREATE TYPE evt_observe_stage AS ENUM (
     'Sequence',
     'Slew',
@@ -145,7 +145,7 @@ ALTER TYPE evt_observe_stage OWNER TO postgres;
 
 with corresponding code to generate a Scala `EventObserveStage` enum.  Finally, the table itself:
 
-````scala
+````sql
 CREATE TABLE log_observe_stage
 (
    id            SERIAL,
@@ -173,7 +173,7 @@ Finally, I made an index on the `timestamp` since that supports a major use case
 
 Observe control refers to pause/continue, stop/abort actions.  The corresponding `ENUM` is:
 
-````
+````sql
 create TYPE evt_observe_ctrl AS ENUM (
     'Abort',
     'Continue',
@@ -186,7 +186,7 @@ ALTER TYPE evt_observe_ctrl OWNER TO postgres;
 
 and the table itself is
 
-````
+````sql
 CREATE TABLE log_observe_ctrl
 (
    id            SERIAL,
@@ -208,8 +208,7 @@ CREATE INDEX ix_log_observe_ctrl_timestamp ON log_observe_ctrl USING btree ("tim
 
 Integration refers to the entire time data is being collected for a given step.  For future instruments, this may produce multiple datasets so I renamed the old "dataset" event.  Here I don't try to include the actual datasets that are created but rather anticipate a separate `dataset` table that can be joined via the `sequence_id` and `step` number.
 
-````
-
+````sql
 CREATE TABLE log_observe_int
 (
    id            SERIAL,
