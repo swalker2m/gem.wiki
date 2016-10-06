@@ -226,6 +226,17 @@ ALTER TABLE ONLY log_observe_int
 CREATE INDEX ix_log_observe_int_timestamp ON log_observe_int USING btree ("timestamp" DESC);
 ````
 
+### Determining the Current State
+
+From the information in the event logs, we should be able to determine:
+
+1. which steps are executed and in which order across the sequences
+2. today's time accounting information
+3. which step is currently executing, if any
+
+I don't think there is a need to move executed steps into a separate log of any kind? Though we're relying on code to avoid rewriting history I suppose.
+
+
 ## Event Log DAO
 
 The DAO provides simple methods for inserting the various event types into the corresponding tables and for generating a `List[EventLog.Event]` from the tables as a proof of concept:
