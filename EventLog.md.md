@@ -1,6 +1,6 @@
 # Event Log
 
-Notes on sequence event log modeling. 
+The "Event Log" is a collection of tables that record observation execution events over the course of an observing session.  In today's model these events are kept in the science program model itself, distributed amongst the observations to which they correspond.  In the future I assume that they will be kept in relational database tables along with everything else.  This document contains a few notes exploring bringing today's log into the new world.  There are likely other event types of interest that could be incorporated in the future.
 
 ## Sequences and Dataset Labels
 
@@ -18,9 +18,11 @@ GN-2017A-Q-1-2-003
 
 Presumably countless python-based (i.e., maintenance-challenged) scripts have been written assuming that format.  If we introduce some kind of sequence identification between the observation number and the dataset number, they will all need to be updated.
 
-Now add to this complexity new instruments that will generate multiple (maybe even an *unknown* number of) datasets per sequence step.  My conclusion is that either the familiar dataset label has to change or else we give up on the idea of mapping datasets to individual sequence steps via the dataset label itself.  I'll assume that, unfortunately, the label format is fixed in stone and a query will have to be performed if we want to map that to a particular step in a particular sequence of an observation.  (Or perhaps I'm wrong?  Maybe all he python scripts work with the filename format which doesn't reference the dataset label at all?)
+Now add to this complexity the fact that new instruments will generate multiple (maybe even an *unknown* number of) datasets per sequence step.  Either the familiar dataset label has to change or else we have to give up on the idea of mapping datasets to individual sequence steps via the dataset label itself.  I'll assume the later and so a query will have to be performed if we want to map a label to a particular step in a particular sequence of an observation.  (Or perhaps I'm wrong?  Maybe all he python scripts work with the filename format which doesn't reference the dataset label at all?)
 
-Regardless, a sequence id concept is necessary.  It isn't clear if acquisition vs. science are the only kinds of sequences that need to be supported, whether there can be multiple science sequences, etc.  I'll assume for now an open `String` that can contain anything except hyphen characters, `-`, since they are field separators in our labels.
+In order to "perform a query" a dataset table obviously has to exist in the model.  I'll assume that the seqexec will be able to determine which datasets are associated with the step it just asked the instrument to observe.  These can be written into a dataset table containing columns for dataset id, sequence id, step number, creation time, filename, etc.
+
+Regardless, a sequence id concept is necessary.  It isn't clear if acquisition vs. science are the only kinds of sequences that need to be supported, whether there can be multiple science sequences, etc.  If we could enumerate the kinds of sequences we could tighten the format of sequence ids and prevent errors. I'll assume for now though an open `String` that can contain anything except hyphen characters, `-`, since they are field separators in our labels.
 
 ````scala
 package gem
@@ -62,8 +64,6 @@ object Sequence {
 
 }
 ````
-
-For now I'll posit the future existence of a dataset table with columns sequence_id, step_number, dataset_label, and filename.  For new instruments there may be multiple dataset labels and filenames per sequence step.  Presumably the seqexec (?) will populate the dataset table as datasets are created or inform a "wdba" like process of the datasets as they are created with a "dataset created" event of some kind.
 
 ## Observation Execution Events
 
